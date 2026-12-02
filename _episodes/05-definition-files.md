@@ -38,7 +38,7 @@ The following recipe shows how to build a hello-world container, and run the con
   ```
 
     In the above script, the first line - `BootStrap: docker` indicates that apptainer will use the docker protocol to retrieve the base OS to start the image.
-The `From: ubuntu:20.04` is given to apptainer to start from a specific image/OS in Docker Hub.
+The `From: ubuntu:24.04` is given to apptainer to start from a specific image/OS in Docker Hub.
 Any content within the  `%runscript` will be written to a file that is executed when one runs the apptainer image.
 The `echo "Hello World"` command will print the `Hello World` on the terminal.
 Finally the `#` hash is used to include comments within the definition file.
@@ -86,7 +86,7 @@ From: ubuntu:24.04
     apt-get install wget -y
     export DEBIAN_FRONTEND=noninteractive
     apt-get install dpkg-dev cmake g++ gcc binutils libx11-dev libxpm-dev \
-        libxft-dev libxext-dev python libssl-dev libgsl0-dev libtiff-dev -y
+        libxft-dev libxext-dev python3 libssl-dev libgsl0-dev libtiff-dev -y
     cd /opt
     wget https://root.cern/download/root_v6.38.04.Linux-ubuntu24.04-x86_64-gcc13.3.tar.gz
     tar -xzvf root_v6.38.04.Linux-ubuntu24.04-x86_64-gcc13.3.tar.gz
@@ -97,7 +97,7 @@ From: ubuntu:24.04
     export PYTHONPATH=/opt/root/lib
 
 %runscript
-    python /opt/root/tutorials/roofit/rf101_basics.py
+    python3 /opt/root/tutorials/roofit/roofit/rf101_basics.py
 
 %labels
     Author HEPTraining
@@ -110,7 +110,7 @@ From: ubuntu:24.04
 {: .source}
 
 Let's take a look at the [definition file](https://apptainer.org/docs/user/main/definition_files.html):
-* The first two lines define the base image. In this case, the image `ubuntu:20.04` from Docker Hub is used.
+* The first two lines define the base image. In this case, the image `ubuntu:24.04` from Docker Hub is used.
 * `%post` are lines to execute inside the container after the OS has been set. In this example, we are listing the
 steps that we would follow to install ROOT with a precompiled binary in an interactive session.
 Notice that the binary used corresponds with the Ubuntu version defined at the second line.
@@ -160,7 +160,7 @@ Here we have covered the basics with a few examples focused to HEP software.
 Check the [Apptainer docs](https://apptainer.org/docs/user/main/build_a_container.html) to see all the available
 options and more details related to the container creation.
 
-A few [best practices for your containers](https://apptainer.org/docs/user/1.0/definition_files.html#best-practices-for-build-recipes) to make them more usable, portable, and secure:
+A few [best practices for your containers](https://apptainer.org/docs/user/main/definition_files.html#best-practices-for-build-recipes) to make them more usable, portable, and secure:
 1. Always install packages, programs, data, and files into operating system locations (e.g. not `/home`, `/tmp` , or any other directories that might get commonly binded on).
 1. Document your container. If your runscript doesn’t supply help, write a `%help` or `%apphelp` section. A good container tells the user how to interact with it.
 1. If you require any special environment variables to be defined, add them to the `%environment` and `%appenv` sections of the build recipe.
@@ -173,10 +173,10 @@ A few [best practices for your containers](https://apptainer.org/docs/user/1.0/d
 > Once your container is built with the requirements of your analysis, you can deploy it in a large cluster and execute it
 > as far as Apptainer is available on the site.
 >
-> Libraries like [Sylabs Cloud Library](https://cloud.sylabs.io/library) ease the distribution of images.
-> Your institution (e.g. Fermilab or CERN) may provide an [Harbor](https://goharbor.io/) registry.
+> OCI container registries ease the distribution of images.
+> Your institution (e.g. Fermilab or CERN) may provide a [Harbor](https://goharbor.io/) registry.
 > GitHub has a [Container Registry](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry)
-> that Apptainer can access via the ORAS API.
+> that Apptainer can access via the ORAS API (`oras://ghcr.io`).
 > Organizations like OSG provide instructions to [use available images](https://portal.osg-htc.org/documentation/htc_workloads/using_software/containers/)
 and [distribute custom images via CVMFS](https://portal.osg-htc.org/documentation/htc_workloads/using_software/containers-docker/).
 >
@@ -191,10 +191,10 @@ and [distribute custom images via CVMFS](https://portal.osg-htc.org/documentatio
 > write a definition file to deploy a container with Pythia8 available.
 >
 > Take a look at
-> [`/opt/pythia/pythia8310/examples/main01.py`](https://gitlab.com/Pythia8/releases/-/blob/pythia8307/examples/main01.py)
+> [`/opt/pythia/pythia8318/examples/main291.py`](https://gitlab.com/Pythia8/releases/-/blob/pythia8318/examples/main291.py)
 > and define the `%runscript` to execute it using `python3`.
 >
-> (Tip: notice that main01.py requires `Makefile.inc`).
+> (Tip: notice that `main291.py` requires `Makefile.inc`).
 >
 > > ## Solution
 > > ~~~
@@ -202,29 +202,29 @@ and [distribute custom images via CVMFS](https://portal.osg-htc.org/documentatio
 > > From: almalinux:9
 > >
 > > %post
-> >     yum -y groupinstall 'Development Tools'
-> >     yum -y install python3-devel
+> >     dnf -y groupinstall 'Development Tools'
+> >     dnf -y install python3-devel
 > >     mkdir /opt/pythia && cd /opt/pythia
-> >     curl -o pythia8310.tgz https://pythia.org/download/pythia83/pythia8310.tgz
-> >     tar xvfz pythia8310.tgz
-> >     cd pythia8310
+> >     curl -Lo pythia8318.tgz https://pythia.org/releases/pythia83/pythia8318.tgz
+> >     tar xvfz pythia8318.tgz
+> >     cd pythia8318
 > >     ./configure --with-python-include=/usr/include/python3.9
 > >     make
 > >
 > > %environment
-> >     export PYTHONPATH=/opt/pythia/pythia8310/lib:$PYTHONPATH
-> >     export LD_LIBRARY_PATH=/opt/pythia/pythia8310/lib:$LD_LIBRARY_PATH
+> >     export PYTHONPATH=/opt/pythia/pythia8318/lib:$PYTHONPATH
+> >     export LD_LIBRARY_PATH=/opt/pythia/pythia8318/lib:$LD_LIBRARY_PATH
 > >
 > > %runscript
-> >     cp /opt/pythia/pythia8310/Makefile.inc .
-> >     python3 /opt/pythia/pythia8310/examples/main01.py
+> >     cp /opt/pythia/pythia8318/Makefile.inc .
+> >     python3 /opt/pythia/pythia8318/examples/main291.py
 > >
 > > %labels
 > >     Author HEPTraining
 > >     Version v0.0.2
 > >
 > > %help
-> >     Container providing Pythia 8.310. Execute the container to run an example.
+> >     Container providing Pythia 8.318. Execute the container to run an example.
 > >     Open it in a shell to use the Pythia installation with Python 3.9
 > > ~~~
 > > {: .source}
@@ -235,7 +235,7 @@ and [distribute custom images via CVMFS](https://portal.osg-htc.org/documentatio
 > > apptainer build pythiaInAlma9.sif myPythia8.def
 > > ```
 > >
-> > And finally, execute the container to run [`main01.py`](https://gitlab.com/Pythia8/releases/-/blob/pythia8307/examples/main01.py)
+> > And finally, execute the container to run [`main291.py`](https://gitlab.com/Pythia8/releases/-/blob/pythia8318/examples/main291.py)
 > >
 > > ```bash
 > > ./pythiaInAlma9.sif
@@ -243,6 +243,6 @@ and [distribute custom images via CVMFS](https://portal.osg-htc.org/documentatio
 > >
 > > This solution is building Pythia from scratch and may take several minutes to build the container.
 > > In the previous episode we saw that binary packages of Pythia are available in EPEL.
-> > Use them to build a similar container mych faster.
+> > Use them to build a similar container much faster.
 > {: .solution}
 {: .challenge}

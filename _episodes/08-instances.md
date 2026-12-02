@@ -38,7 +38,7 @@ The image must be started in the following way:
 ```bash
 apptainer instance start almalinux_9.sif myalma9
 ```
-In this example, the `.sif` is the image downloaded from Dockerhub, and `mycentos7` is the name that we have
+In this example, the `.sif` is the image downloaded from Dockerhub, and `myalma9` is the name that we have
 assigned to the instance. Instead of opening a shell session or executing a command, the container is running in
 the background.
 
@@ -54,7 +54,7 @@ myalma9          3277300        /tmp/myuser/almalinux_9.sif
 
 To interact with the instance, the commands `exec` and `shell` are available. The instance must be referred as
 `instance://name`.
-For example, to open a shell inside the CentOS instance:
+For example, to open a shell inside the AlmaLinux instance:
 ```bash
 apptainer shell instance://myalma9
 ```
@@ -99,25 +99,25 @@ Let's write a basic `index.html` file as:
 If you are not familiar with HTML take a quick look at the [HTML Tutorial](https://www.w3schools.com/html/), but it is
 not mandatory. What really matters is having a minimal webpage that our server will show.
 
-Now, let's prepare a basic web server using [Python http.server](https://docs.python.org/3.9/library/http.server.html).
+Now, let's prepare a basic web server using [Python http.server](https://docs.python.org/3/library/http.server.html).
 Create a definition file, saved as `basicServer.def`, which contains:
 ```
 Bootstrap: docker
-From: ubuntu:20.04
+From: ubuntu:24.04
 
 %post
     apt-get update -y
-    apt-get install -y python3.9
+    apt-get install -y python3
 
 %files
     index.html /tmp/index.html
 
 %startscript
    cd /tmp
-   python3.9 -m http.server 8850
+   python3 -m http.server 8850
 ```
 If you recall the chapter about [definition files]({{ page.root }}{% link _episodes/05-definition-files.md %}),
-this definition file will pull the official Ubuntu image from Dockerhub, and will install Python3.9.
+this definition file will pull the official Ubuntu image from Dockerhub, and will install Python 3.
 In addition, it copies `index.html` in `/tmp` **inside** the container. When the instance starts, commands specified on
 `%startscript` are executed. On this example, `http.server` will be executed, serving a page in the port 8850 (you can
 use any other port if 8850 is busy with another service).
@@ -136,7 +136,7 @@ Reminder from the previous chapter: with `--no-mount tmp` we are asking Apptaine
 to the instance (it is mounted by default), we use instead an isolated `/tmp` inside the instance where index.html has
 been copied.
 And with `--cleanenv` we clear the environment. It is not always necessary but it prevents interferences
-from the host environment (see ).
+from the host environment (see [Building Containers]({{ page.root }}{% link _episodes/04-building-containers.md %})).
 
 
 You can confirm in the terminal that the web service is up using `curl` as
@@ -147,7 +147,7 @@ curl http://localhost:8850
 <!DOCTYPE html>
 <html>
 <head>
-<title>Welcome to my service!</title>
+<title>My awesome service</title>
 </head>
 <body>
 <h1>Hello world!</h1>

@@ -6,10 +6,10 @@ questions:
 - "How to pull Apptainer images from the libraries?"
 - "How to run commands inside the containers?"
 objectives:
-- "Learn to search and pull images from the Sylabs Singularity library and Docker Hub."
+- "Learn to pull images from Docker Hub and other OCI container registries."
 - "Interact with the containers using the command-line interface."
 keypoints:
-- Use `singularity --version` to know what you are using and to communicate it if asking for support
+- Use `apptainer --version` to know what you are using and to communicate it if asking for support
 - "A container can be started from a local `.sif` or directly with the URL of the image."
 - "Apptainer is also compatible with Docker images, providing access to the large collection of images hosted by Docker Hub."
 - Get a shell inside of your container with `apptainer shell <path/URL to image>`
@@ -23,13 +23,12 @@ keypoints:
 Apptainer provides a command-line interface (CLI) to interact with the containers. You can search, build or run
 containers in a single line.
 
-You can check the version of the Apptainer or Singularity command you are using with the `--version` option:
+You can check the version of Apptainer you are using with the `--version` option:
 ```bash
-singularity --version
-# This works for both Singularity and Apptainer, which installs a link named `singularity` to maintain compatibility.
-# In the future you may need to use `apptainer --version`
+apptainer --version
+# Apptainer also installs a compatibility symlink named `singularity`.
 ```
-For this training we recommend Apptainer >= 1.0 or Singularity >= 3.5. Older versions may not have some of the features or behave differently.
+For this training we recommend Apptainer >= 1.0 (or Singularity >= 3.5 on legacy systems). Older versions may not have some of the features or behave differently.
 If you need to install or upgrade Apptainer/Singularity please refer to the [Setup section]({{ page.root }}{% link setup.md %}).
 When asking for support please remember to include the version of Apptainer or Singularity being used, as in the output of the above command.
 
@@ -46,94 +45,33 @@ like a template for containers.
 Containers are the runtime instances of images — they are images with a state. CircleCI has a nice
 [explanation of the differences](https://circleci.com/blog/docker-image-vs-container/).
 
-Apptainer/Singularity can store, search and retrieve images in registries (searchable catalogs and repositories for images and containers).
-Images built by other users can be accessible using the CLI, can be pulled down, and become containers at runtime.
+Apptainer can store and retrieve images from container registries (searchable catalogs and repositories for container images).
+Images built by communities or other users can be pulled down directly with the CLI and become containers at runtime.
 
-Sylabs, the developer of one Singularity flavor, hosts a public image registry, the
-[Singularity Container Library](https://cloud.sylabs.io/library) where many user built images are available.
-
-Apptainer, the Linux Foundation flavor, does not point by default to the Sylab registry via the
-[Library API](https://singularityhub.github.io/library-api/#/) as previous versions did.
-You can change that running these commands (documented [here](https://apptainer.org/docs/user/main/endpoint.html#restoring-pre-apptainer-library-behavior)):
+Apptainer is fully compatible with OCI/Docker images, giving you access to the vast collection of images hosted on
+[Docker Hub](https://hub.docker.com/) and other OCI registries.
+Any image hosted on Docker Hub can be downloaded with the `docker://` URL prefix:
 ```bash
-apptainer remote add --no-login SylabsCloud cloud.sycloud.io
+apptainer pull docker://almalinux:9
 ```
-~~~
-INFO:    Remote "SylabsCloud" added.
-~~~
-{: .output}
-```bash
-apptainer remote use SylabsCloud
-```
-~~~
-INFO:    Remote "SylabsCloud" now in use.
-~~~
-{: .output}
-```bash
-apptainer remote list
-```
-~~~
-Cloud Services Endpoints
-========================
+Apptainer fetches the OCI layers, converts them into the single-file Singularity Image Format (`.sif`), and stores the image locally as `almalinux_9.sif`.
 
-NAME           URI                  ACTIVE  GLOBAL  EXCLUSIVE
-DefaultRemote  cloud.apptainer.org  NO      YES     NO
-SylabsCloud    cloud.sycloud.io     YES     NO      NO
-...
-~~~
-{: .output}
+Apptainer can also store and pull native `.sif` images directly from OCI registries that support the
+[ORAS](https://oras.land/) (OCI Registry As Storage) protocol, such as the
+[GitHub Container Registry](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry) (`oras://ghcr.io/<owner>/<image>:<tag>`).
+We will see how to build and publish a `.sif` image to `oras://ghcr.io` in the bonus episode.
 
-> ## Remote Endpoints, Library API and OCI Registries
-> [Remotes](https://apptainer.org/docs/user/main/endpoint.html) are service endpoints Apptainer interacts with.
-> These include [Library API Registries](https://apptainer.org/docs/user/1.0/library_api.html),
-> [OCI Registries](https://apptainer.org/docs/user/1.0/docker_and_oci.html), and keyservers.
-> The first two are used to search, pull and push images.
-> The [Library](https://singularityhub.github.io/library-api/#/) API, `library://`,
-> was designed for SIF images, the [Singularity Image Format](https://github.com/apptainer/sif).
-> The [Docker](https://docs.docker.com/docker-hub/api/latest/)/[ORAS](https://oras.land/) API, `docker://`,
-> is used for Docker Hub, and other OCI ([Open Containers Initiative](https://opencontainers.org/)) registries.
-> These include [Quay.io](https://quay.io), [NVIDIA NGC](https://ngc.nvidia.com/),
-> the [GitHub Container Registry](https://github.com/features/packages),
-> [AWS ECR](https://docs.aws.amazon.com/AmazonECR/latest/userguide/registry_auth.html) and many more.
-{: .callout}
-
-Once you have setup a working registry you can use search and pull.
-The command `search` lists containers of interest
-and shows information about users (owners or managers of stored containers) and collections (sets of containers).
-For example:
-
-```bash
-# this command can take around a minute to complete
-apptainer search centos7
-```
-
-~~~
-No users found for 'centos7'
-
-Found 1 collections for 'centos7'
-        library://shahzebmsiddiqui/easybuild-centos7
-
-Found 15 containers for 'centos7'
-        library://gmk/default/centos7-devel
-                Tags: latest
-...
-~~~
-{: .output}
-
-Downloading an image from the Container Library is pretty straightforward:
-```bash
-apptainer pull library://gmk/default/centos7-devel
-```
-and the image is stored locally as a `.sif` file (`centos7-devel_latest.sif`, in this case).
-
-> ## Docker Images
+> ## Remote Endpoints, OCI Registries and Library API
+> [Remotes](https://apptainer.org/docs/user/main/endpoint.html) are service endpoints Apptainer interacts with,
+> including [OCI Registries](https://apptainer.org/docs/user/main/docker_and_oci.html),
+> [Library API Registries](https://apptainer.org/docs/user/main/library_api.html), and keyservers.
+> You can inspect configured remotes with `apptainer remote list`.
 >
-> Fortunately, Apptainer is also compatible with Docker images. There are many more registries with Docker images.
-> [Docker Hub](https://hub.docker.com/) is one of the largest libraries available,
-> and any image hosted on the hub can be easily downloaded with the `docker://` URL as reference:
-> ```bash
-> apptainer pull docker://centos:centos7
-> ```
+> * `docker://` pulls standard OCI/Docker images (e.g., from [Docker Hub](https://hub.docker.com/), [Quay.io](https://quay.io),
+>   [NVIDIA NGC](https://ngc.nvidia.com/), [GitHub Container Registry](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry),
+>   [AWS ECR](https://docs.aws.amazon.com/AmazonECR/latest/userguide/registry_auth.html)) and converts them to SIF format locally.
+> * `oras://` pushes and pulls native [SIF](https://github.com/apptainer/sif) files directly to/from OCI-compliant registries such as `oras://ghcr.io`.
+> * `library://` uses the [Library API](https://singularityhub.github.io/library-api/#/) protocol for institutional or custom SIF libraries configured via `apptainer remote`.
 {: .callout}
 
 
@@ -166,7 +104,7 @@ environment and how to execute directly a command.
 The `shell` command initializes a new interactive shell inside the container.
 
 ```bash
-apptainer shell centos7-devel_latest.sif
+apptainer shell almalinux_9.sif
 ```
 
 ~~~
@@ -205,7 +143,7 @@ For example, let's say `/cvmfs` is available in the host, and you would like to 
 container (here, *host* refers to the computer/server that you are running apptainer on). Then let's do
 
 ```bash
-apptainer shell --bind /cvmfs:/mnt centos7-devel_latest.sif
+apptainer shell --bind /cvmfs:/mnt almalinux_9.sif
 ```
 
 Here, the colon `:` separates the path to the directory on the host (`/cvmfs/`) from the mounting point (`/mnt/`) inside of the
@@ -225,9 +163,9 @@ bootstrap.sh               external             slc5_amd64_gcc434  slc7_aarch64_
 
 > ## URLs as input
 > Each of the different commands to set a container from a local `.sif` also accepts the URL of the image
-> as input. For example, starting a shell with Rocky Linux 8 is as easy as
+> as input. For example, starting a shell with Rocky Linux 9 is as easy as
 > ```bash
-> apptainer shell docker://rockylinux:8
+> apptainer shell docker://rockylinux/rockylinux:9
 > ```
 > ~~~
 > INFO:    Converting OCI blobs to SIF format
