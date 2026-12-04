@@ -8,8 +8,8 @@ questions:
 objectives:
 - To be able to build an apptainer container and share it via GitHub packages
 keypoints:
-- Python packages can be installed in apptainer images along with ubuntu packages.
-- It is possible to publish and share apptainer images over github packages.
+- Python packages can be installed in Apptainer images.
+- It is possible to publish and share Apptainer images over GitHub Packages.
 ---
 
 > ## Prerequisites
@@ -28,26 +28,21 @@ Python packages can be installed using an Apptainer image. The following example
 
 ```text
 BootStrap: docker
-From: ubuntu:20.04
+From: python:3.12
 
 %post
-    apt-get update -y
-    apt-get install wget -y
-    export DEBIAN_FRONTEND=noninteractive
-    apt-get install dpkg-dev cmake g++ gcc binutils libx11-dev libxpm-dev \
-    libxft-dev libxext-dev python3 libssl-dev libgsl0-dev libtiff-dev \
-    python3-pip -y
-    pip3 install numpy
-    pip3 install awkward
-    pip3 install uproot4
-    pip3 install particle
-    pip3 install hepunits
-    pip3 install matplotlib
-    pip3 install hist
-    pip3 install mplhep
-    pip3 install vector
-    pip3 install fastjet
-    pip3 install iminuit
+    pip install --no-cache-dir \
+        numpy \
+        awkward \
+        uproot \
+        particle \
+        hepunits \
+        matplotlib \
+        hist \
+        mplhep \
+        vector \
+        fastjet \
+        iminuit
 ```
 
 
@@ -56,7 +51,7 @@ As we see, several packages are installed.
 
 ## Publish Apptainer images with GitHub Packages and share them!
 
-It is possible to publish apptainer images with [GitHub packages](https://github.com/features/packages).
+It is possible to publish apptainer images with [GitHub Packages](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry).
 To do so, one needs to use GitHub CI/CD. A step-by-step guide is presented here.
 
 * **Step 1**: Create a GitHub repository and clone it locally.
@@ -82,14 +77,14 @@ jobs:
       packages: write
 
     container:
-        image: ghcr.io/apptainer/apptainer:1.4.1
+        image: ghcr.io/apptainer/apptainer:1.5.5
         options: --privileged
 
     name: Build Container
     steps:
 
       - name: Check out code for the container builds
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Build Container
         run: |
@@ -98,12 +93,13 @@ jobs:
       - name: Login and Deploy Container
         # Use default registry user ${{ github.repository_owner }} , or set a secret ${{ secrets.GHCR_USERNAME }}
         run: |
+           tag="${GITHUB_SHA::7}"
            echo ${{ secrets.GITHUB_TOKEN }} | apptainer registry login -u ${{ github.repository_owner }} --password-stdin oras://ghcr.io
            apptainer push container.sif oras://ghcr.io/${GITHUB_REPOSITORY}:${tag}
 ```
 {% endraw %}
 
-The above script is designed to build and publish an Apptainer image with [GitHub packages](https://github.com/features/packages).
+The above script is designed to build and publish an Apptainer image with [GitHub Packages](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry).
 
 
 * **Step 6**: Add LICENSE and README as recommended in the [SW Carpentry Git-Novice Lesson](https://swcarpentry.github.io/git-novice/), and then the repository is good to go.

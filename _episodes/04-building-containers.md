@@ -75,7 +75,7 @@ A corrupted Python environment could cause errors like "ModuleNotFoundError: No 
 > Apptainer by default preserves most of the outside environment inside the container
 > but has many options to control that.
 > You can clear the environment with the `--cleanenv` option and you can set variables with `--env`.
-> See the [Apptianer manual](https://apptainer.org/docs/user/main/environment_and_metadata.html)
+> See the [Apptainer manual](https://apptainer.org/docs/user/main/environment_and_metadata.html)
 > for more options and details.
 >
 > PYTHONPATH and PYTHONHOME affect the Python execution, but other variables could affect other programs so,
@@ -102,7 +102,7 @@ Apptainer> dnf install epel-release
 Apptainer> dnf groupinstall 'Development Tools'
 Apptainer> dnf install python3-devel
 ```
-Where `dnf` is the [package manager used in RHEL distributions](https://en.wikipedia.org/wiki/DNF_(software))
+Where `dnf` is the [package manager used in RHEL distributions](https://en.wikipedia.org/wiki/DNF_%28software%29)
 (like AlmaLinux).
 
 Now you can follow all the installation steps described in the [Pythia website](https://pythia.org/).
@@ -110,16 +110,16 @@ Here is a summary of the commands you will need (you may need to adjust link and
 
 ```bash
 Apptainer> mkdir /opt/pythia && cd /opt/pythia
-Apptainer> curl -o pythia8310.tgz https://pythia.org/download/pythia83/pythia8310.tgz
-Apptainer> tar xvfz pythia8310.tgz
-Apptainer> ln -s pythia8310 pythia8
+Apptainer> curl -Lo pythia8318.tgz https://pythia.org/releases/pythia83/pythia8318.tgz
+Apptainer> tar xvfz pythia8318.tgz
+Apptainer> ln -s pythia8318 pythia8
 ```
 
 To enable the Python interface, we add the flag `--with-python-include` during the configuration, pointing to the
 location of the Python headers:
 
 ```bash
-Apptainer> cd pythia8310
+Apptainer> cd pythia8318
 Apptainer> ./configure --with-python-include=/usr/include/python3.9
 Apptainer> make
 
@@ -156,7 +156,7 @@ Apptainer> python3
  |  |                                                                              |  |
  |  |                                                                              |  |
  |  |   PPP   Y   Y  TTTTT  H   H  III    A      Welcome to the Lund Monte Carlo!  |  |
- |  |   P  P   Y Y     T    H   H   I    A A     This is PYTHIA version 8.310      |  |
+ |  |   P  P   Y Y     T    H   H   I    A A     This is PYTHIA version 8.318      |  |
  |  |   PPP     Y      T    HHHHH   I   AAAAA    Last date of change: 25 Jul 2023  |  |
  |  |   P       Y      T    H   H   I   A   A                                      |  |
  |  |   P       Y      T    H   H  III  A   A    Now is 24 Feb 2024 at 22:04:44    |  |
@@ -173,7 +173,7 @@ Apptainer> python3
 Notice that when installing from source we need to define the environment variables `PYTHONPATH` and `LD_LIBRARY_PATH` in order to use Pythia on Python.
 We will automate this in the next section.
 
-> ## Execute Python with PyROOT available
+> ## Build a container with Uproot available
 >
 > Build a container to use [Uproot](https://github.com/scikit-hep/uproot5),
 > a library for reading and writing ROOT files in pure Python and NumPy, in Python 3.12.

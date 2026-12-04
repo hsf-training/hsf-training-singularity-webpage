@@ -69,18 +69,15 @@ a few steps in most of the cases, and its design presents key advantages for the
 # Apptainer vs Singularity
 In these lessons you see the name *Apptainer* or *Apptainer/Singularity*, and the command `apptainer`.
 As stated in the [move and renaming announcement](https://apptainer.org/news/community-announcement-20211130/), "Singularity IS Apptainer".
-Currently there are three products derived from the original Singularity project from 2015:
-* *SingularityPro*: commercial software by [Sylabs](https://sylabs.io/).
-* [*SingularityCE*](https://sylabs.io/2022/06/singularityce-is-singularity/): open source Singularity supported by Sylabs.
-* *Apptainer*: open source Singularity, renamed in 2021 and hosted by the [Linux Foundation](https://www.linuxfoundation.org/).
-As of Spring 2024 all three Apptainer/Singularity versions are compatible and practically the same (differ in some additional format support), but have different roadmaps.
-There is hope that in the future they will join forces, but this is not currently the case.
+Following the move of the original Singularity project (from 2015) into the [Linux Foundation](https://www.linuxfoundation.org/) in 2021, the project split into two main lines:
+* *Apptainer*: the open-source continuation of Singularity hosted by the Linux Foundation, and the actively maintained version widely adopted in the scientific community.
+* *SingularityCE*, *SingularityPRO*, and *Singularity Enterprise*: commercial and community editions previously developed by Sylabs. Sylabs announced the end of life (EOL) of these products as of October 25, 2026 (with SingularityCE 4.6 as the final release).
 To understand how this came to be you can read the [Singularity history on Wikipedia](https://en.wikipedia.org/wiki/Singularity_%28software%29#History).
 
-We are following Apptainer, the most adopted variation in the scientific community, so we are using the `apptainer` command.
-If you are using SingularityPro or SingularityCE, just replace the command `apptainer` with `singularity` and the
-`APPTAINER_` and  `APPTAINERENV_` variable prefixes  with `SINGULARITY_` and  `SINGULARITYENV_`.
-If you have older scripts still using the `singularity` command and `SINGULARITY...` variables, they will work also in Apptainer because it is providing the `singularity` alias
+We are following Apptainer, the maintained open-source standard in the scientific community, so we are using the `apptainer` command.
+If you encounter a legacy system still running SingularityCE or SingularityPRO, replace the command `apptainer` with `singularity` and the
+`APPTAINER_` and `APPTAINERENV_` variable prefixes with `SINGULARITY_` and `SINGULARITYENV_`.
+If you have older scripts still using the `singularity` command and `SINGULARITY...` variables, they will work also in Apptainer because it provides the `singularity` alias
 and [full compatibility with the previous Singularity environment](https://apptainer.org/docs/user/main/singularity_compatibility.html).
 
 # Documentation

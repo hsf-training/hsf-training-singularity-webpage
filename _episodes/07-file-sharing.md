@@ -11,7 +11,7 @@ keypoints:
 - "Bind mounts allow reading and writing files within the container."
 - "In Apptainer, you have same owner and permissions for files inside and outside the container."
 - "Some paths are mounted by default by Apptainer."
-- "Additional directories to bind can be defined using the `--bind` option or the environment variable `$SINGULARITY_BIND`."
+- "Additional directories to bind can be defined using the `--bind` option or the environment variable `$APPTAINER_BIND`."
 ---
 <iframe width="427" height="251" src="https://www.youtube.com/embed/E-vlXHEsacE?list=PLKZ9c4ONm-VkxWW98Gcn9H6WwykMiqtnF" title="Intro to Apptainer/Singularity #5 - Sharing files between host and container"  frameborder="0" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
 
@@ -63,7 +63,7 @@ mounts automatically your `$HOME` inside the container.
 > If for any reason you want to execute a container removing the default binds, the command-line option `--no-mount`
 > is available. For example, to disable the bind of `/tmp`
 > ```bash
-> run --no-mount tmp my_container.sif
+> apptainer run --no-mount tmp my_container.sif
 > ```
 {: .callout}
 
@@ -144,7 +144,7 @@ If the environment variable `$APPTAINER_BIND` is defined, apptainer will bind in
 the directories specified in the format `source`, with the destination being optional (in the same way as using
 `--bind`). For example:
 ```bash
-export SINGULARITY_BIND="/cvmfs"
+export APPTAINER_BIND="/cvmfs"
 ```
 will bind CVMFS to all your Apptainer containers (`/cvmfs` must be available in the host, of course).
 
